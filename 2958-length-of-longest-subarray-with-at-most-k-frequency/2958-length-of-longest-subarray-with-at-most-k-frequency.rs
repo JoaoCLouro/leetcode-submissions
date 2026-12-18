@@ -2,22 +2,27 @@ use std::collections::HashMap;
 
 impl Solution {
     pub fn max_subarray_length(nums: Vec<i32>, k: i32) -> i32 {
-        let mut freq: HashMap<i32, i32> = HashMap::new();
+        let mut freq: HashMap<i32, i32> = HashMap::with_capacity(nums.len());
         let mut start = 0;
-        let mut max_len = 0;
+        let mut over_k = 0;
 
-        for (end, &x) in nums.iter().enumerate() {
-            *freq.entry(x).or_insert(0) += 1;
-
-            while freq[&x] > k {
-                let left_val = nums[start];
-                *freq.get_mut(&left_val).unwrap() -= 1;
-                start += 1;
+        for &x in &nums {
+            let count = freq.entry(x).or_insert(0);
+            *count += 1;
+            if *count == k + 1 {
+                over_k += 1;
             }
 
-            max_len = max_len.max(end - start + 1);
+            if over_k > 0 {
+                let left_count = freq.get_mut(&nums[start]).unwrap();
+                if *left_count == k + 1 {
+                    over_k -= 1;
+                }
+                *left_count -= 1;
+                start += 1;
+            }
         }
 
-        max_len as i32
+        (nums.len() - start) as i32
     }
 }
